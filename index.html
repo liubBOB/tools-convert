@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>通用单位换算器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 22px;
+        }
+        .count {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        .section {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 12px;
+            background: #eef7ff;
+            border-radius: 6px;
+            font-size: 16px;
+            text-align: center;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .donate-btn {
+            width: 100%;
+            padding: 12px;
+            background: #07C160;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .donate-btn:hover {
+            background: #06ad56;
+        }
+        .donate-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .donate-box {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            width: 90%;
+            max-width: 350px;
+        }
+        .donate-box p {
+            margin-bottom: 15px;
+            font-size: 15px;
+            line-height: 1.5;
+        }
+        .donate-box img {
+            width: 180px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>通用单位换算器</h1>
+        <div class="count">使用次数：<span id="useCount">0</span>（永久免费使用）</div>
+
+        <div class="section">
+            <label>换算类型</label>
+            <select id="type">
+                <option value="length">长度：英寸 ↔ 厘米</option>
+                <option value="volume">体积：加仑 ↔ 升</option>
+                <option value="weight">重量：磅 ↔ 千克</option>
+                <option value="temp">温度：℃ ↔ ℉</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <label>输入数值</label>
+            <input type="number" id="inputVal" placeholder="请输入数字">
+        </div>
+
+        <div class="result" id="result">结果将在这里显示</div>
+
+        <button class="donate-btn" id="openDonateBtn">觉得好用，打赏支持一下</button>
+    </div>
+
+    <div class="donate-modal" id="donateModal">
+        <div class="donate-box">
+            <p>工具永久免费使用</p>
+            <p>如果你觉得它帮到了你</p>
+            <p>可以扫码打赏支持，金额随意</p>
+            <img src="wechat-pay.png" alt="微信收款码">
+            <button class="donate-btn" id="closeDonateBtn">继续使用</button>
+        </div>
+    </div>
+
+    <script>
+        let count = Number(localStorage.getItem('useCount')) || 0;
+        updateCount();
+
+        const input = document.getElementById('inputVal');
+        const result = document.getElementById('result');
+        const type = document.getElementById('type');
+        const openDonateBtn = document.getElementById('openDonateBtn');
+        const closeDonateBtn = document.getElementById('closeDonateBtn');
+        const donateModal = document.getElementById('donateModal');
+
+        input.addEventListener('input', calc);
+        type.addEventListener('change', calc);
+        openDonateBtn.addEventListener('click', () => donateModal.style.display = 'flex');
+        closeDonateBtn.addEventListener('click', () => donateModal.style.display = 'none');
+
+        function calc() {
+            let val = parseFloat(input.value) || 0;
+            let res = 0;
+            let text = '';
+
+            switch (type.value) {
+                case 'length':
+                    res = val * 2.54;
+                    text = `${val} 英寸 = ${res.toFixed(2)} 厘米`;
+                    break;
+                case 'volume':
+                    res = val * 3.785;
+                    text = `${val} 加仑 = ${res.toFixed(2)} 升`;
+                    break;
+                case 'weight':
+                    res = val * 0.4536;
+                    text = `${val} 磅 = ${res.toFixed(2)} 千克`;
+                    break;
+                case 'temp':
+                    res = (val * 9/5) + 32;
+                    text = `${val} ℃ = ${res.toFixed(2)} ℉`;
+                    break;
+            }
+
+            result.innerText = text;
+            count++;
+            localStorage.setItem('useCount', count);
+            updateCount();
+        }
+
+        function updateCount() {
+            document.getElementById('useCount').innerText = count;
+        }
+    </script>
+</body>
+</html>
